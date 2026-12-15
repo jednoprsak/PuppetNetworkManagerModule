@@ -6,7 +6,7 @@
 #   $mac_address = the mac address of the interface for the connection
 #   $ipv6_method = the IPv6 method of the connection (after networkmanager::ipv6_disable_version)
 #   $ensure = the state of the connection config
-#   $state = the state of the connection (up/down)
+#   $state = the state of the connection (up/down/ignore)
 #   $id = the id of the connection (for the error message)
 
 function networkmanager::resolve_ipv6_duid(
@@ -17,7 +17,7 @@ function networkmanager::resolve_ipv6_duid(
   String                              $state,
   String                              $id,
 ) >> Optional[String] {
-  if $ipv6_method in ['auto', 'dhcp'] and 'up' == $state and 'present' == $ensure {
+  if $ipv6_method in ['auto', 'dhcp'] and 'down' != $state and 'present' == $ensure {
     $effective = $duid ? {
       undef   => $networkmanager::ipv6_dhcp_duid_default,
       default => $duid,
