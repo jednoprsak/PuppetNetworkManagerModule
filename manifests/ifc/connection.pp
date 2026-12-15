@@ -3,7 +3,7 @@
 # @param ensure
 #   state of the interface config DEFAULT: present
 # @param state
-#   state of the interface (UP/DOWN) not relevant when $ensure == 'absent' DEFAULT: 'up'
+#   state of the interface (UP/DOWN/IGNORE) not relevant when $ensure == 'absent' DEFAULT: 'up'
 # @param id
 #   the name of the connection DEFAULT: $title of the resource
 # @param interface_name
@@ -49,7 +49,7 @@
 
 define networkmanager::ifc::connection (
   Enum['absent', 'present']                                          $ensure = present,
-  Enum['up', 'down']                                                 $state = 'up',
+  Enum['up', 'down', 'ignore']                                       $state = 'up',
   String                                                             $id = $title,
   Optional[String[3, 15]]                                            $interface_name = undef,
   Optional[Stdlib::MAC]                                              $mac_address = undef,
@@ -127,7 +127,7 @@ define networkmanager::ifc::connection (
       content => $keyfile_contents;
   }
 
-  if $ensure == present {
+  if $ensure == 'present' and $state != 'ignore' {
     networkmanager::activate_connection($uuid, $id, $state)
 
     # NetworkManager leaves the link administratively UP after the connection is deactivated
